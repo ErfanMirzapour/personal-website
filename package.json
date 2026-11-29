@@ -15,7 +15,6 @@
     "test": "playwright test",
     "test:build": "bun test tests/build.test.mjs tests/seo.test.mjs tests/css.test.mjs",
     "build:release": "bun scripts/release.mjs",
-    "release:verify": "bun scripts/verify-release.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

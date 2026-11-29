@@ -6,6 +6,6 @@
 
 ## Related issue
 
-## Publication
+## Deployment
 
-State whether this PR should be included in the next patch, minor, or major release. Merging does not deploy production; publishing a stable GitHub Release does.
+Merging this PR deploys production. Note anything to check on the live site afterwards, and bump the `package.json` version if the footer should show a new one.
