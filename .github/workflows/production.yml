@@ -1,38 +1,35 @@
-name: Release to production
+name: Deploy to production
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
 
 permissions:
-  contents: read
+  contents: write
   deployments: write
 
+# Deploys run one at a time and in order, so the newest commit on main is
+# always the one that ends up live.
 concurrency:
   group: production
   cancel-in-progress: false
 
 jobs:
   deploy:
-    if: ${{ !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     environment:
       name: production
       url: ${{ steps.deploy.outputs.deployment-url }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.release.tag_name }}
-          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
-      - run: bun run release:verify -- ${{ github.event.release.tag_name }} origin/main
       - run: bun run check
       - run: bun run build:release
       - run: bun run test:build
-      - name: Deploy immutable release to Cloudflare Pages
+      - name: Deploy to Cloudflare Pages
         id: deploy
         uses: cloudflare/wrangler-action@v4
         with:
@@ -41,3 +38,15 @@ jobs:
           packageManager: bun
           wranglerVersion: '4'
           command: pages deploy dist --project-name=erfanmirzapour --branch=main
+      # The footer links to the GitHub Release for the version in package.json,
+      # so make sure that release exists once the version is live.
+      - name: Create the GitHub Release for this version if it is missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -r .version package.json)"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag already exists."
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes
+          fi

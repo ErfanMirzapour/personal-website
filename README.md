@@ -45,6 +45,6 @@ Browser tests cover the production design in Chromium, Firefox, and WebKit on de
 
 ## Workflow
 
-Create a linked issue → branch under `codex/` → implement and test → open a PR → request Codex review → address findings → merge after checks. Merging prepares a release but does not deploy production. A stable GitHub Release with a tag matching `package.json` (for example, `v1.0.0`) triggers the production deployment.
+Create a linked issue → branch under `codex/` → implement and test → open a PR → request Codex review → address findings → merge after checks. Merging to `main` deploys production (`.github/workflows/production.yml`), so review the PR preview before merging.
 
-See the [deployment and SEO runbook](docs/deployment.md) for launch, releases, DNS, indexing, and rollback, and [platform decisions](docs/platform.md) for browser support, images, and Cloudflare services.
+See the [deployment and SEO runbook](docs/deployment.md) for launch, deployment, DNS, indexing, and rollback, and [platform decisions](docs/platform.md) for browser support, images, and Cloudflare services.

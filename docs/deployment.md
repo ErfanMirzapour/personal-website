@@ -12,17 +12,19 @@ Preview builds default to `noindex` and a disallowing `robots.txt`. Production b
 
 One-time setup: create a GitHub environment named `preview` and give it the same `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` secrets as `production`. Do not add required reviewers to it, or previews will wait for approval. Previews never touch the production branch, so a PR cannot publish the live site.
 
-## Release policy
+## Deployment policy
 
-Pull requests run checks and a preview, but never publish the production site. Merges to `main` accumulate releasable work. Publish a stable GitHub Release when the change should become public:
+Pull requests run checks and a preview, but never publish the production site. **Merging to `main` deploys production.** `.github/workflows/production.yml` runs on every push to `main`: it installs with Bun, runs type checks, builds the production output, runs the production-output tests, and uploads `dist` to Cloudflare Pages. Deploys run one at a time and in order, so the newest commit on `main` is always the one that ends up live. Treat a merge as a release: wait for the PR checks and review the PR preview first.
+
+The footer shows the `package.json` version and links to the GitHub Release for it. After a successful deploy the workflow creates the `vX.Y.Z` release (with generated notes) if it does not exist yet, so the link always works. Bump the version in the PR when the change should show a new version:
 
 - Patch (`v1.0.1`): copy corrections, dependency/security updates, accessibility fixes, and small styling bugs.
 - Minor (`v1.1.0`): a new article, portfolio section, major content update, or backward-compatible feature.
 - Major (`v2.0.0`): a redesign, route migration, or other change that intentionally breaks stable URLs or established behavior.
 
-Before publishing a release, update the `package.json` version in a PR, merge it after checks and review, then create a GitHub Release from that exact `main` commit with a matching `vX.Y.Z` tag. Draft and prerelease releases do not deploy. Publishing a stable release triggers `.github/workflows/release.yml`, which verifies the version, rebuilds with Bun, runs production-output tests, and uploads `dist` to Cloudflare Pages.
+A merge that does not change the version still deploys; it just reuses the existing release.
 
-Configure the GitHub `production` environment with `CLOUDFLARE_ACCOUNT_ID` and a scoped `CLOUDFLARE_API_TOKEN` that can edit Pages. Add a required reviewer if a separate approval after publishing the release is desired. Keep Cloudflare automatic Git production builds disabled so GitHub Releases remain the single production trigger.
+Configure the GitHub `production` environment with `CLOUDFLARE_ACCOUNT_ID` and a scoped `CLOUDFLARE_API_TOKEN` that can edit Pages. Environment rules apply to every deploy: a required reviewer on `production` makes each merge wait for approval, and a branch restriction must allow `main`. Keep Cloudflare automatic Git production builds disabled so the `main` workflow remains the single production trigger. Consider branch protection on `main` (required `quality` check) because a push there goes live.
 
 The initial `v1.0.0` release is gated on the custom domain becoming active, live Lighthouse checks reaching the agreed targets, and Search Console readiness.
 
@@ -48,7 +50,7 @@ Create a Google Search Console Domain property for erfanmirzapour.ir in the owne
 
 ## Rollback
 
-Select the last known-good production deployment in Cloudflare Pages and use its rollback action. Then revert the faulty PR through a new GitHub PR and publish a new patch release so source, release history, and deployed output converge. Avoid force-pushing `main` or moving an existing release tag. Confirm the domain serves the restored content and canonical metadata.
+Select the last known-good production deployment in Cloudflare Pages and use its rollback action. Then revert the faulty PR through a new GitHub PR; merging it deploys the reverted output, so source, release history, and deployed output converge. Rolling back in Cloudflare only lasts until the next merge to `main` deploys again. Avoid force-pushing `main` or moving an existing release tag. Confirm the domain serves the restored content and canonical metadata.
 
 ## Codex GitHub review
 
