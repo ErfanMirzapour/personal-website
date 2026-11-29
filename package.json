@@ -1,7 +1,7 @@
 {
   "name": "erfan-personal-website",
   "private": true,
-  "version": "2.0.2",
+  "version": "2.0.3",
   "type": "module",
   "packageManager": "bun@1.4.2",
   "engines": {
@@ -13,7 +13,7 @@
     "preview": "astro preview --host 127.0.0.1",
     "check": "astro check",
     "test": "playwright test",
-    "test:build": "bun test tests/build.test.mjs tests/seo.test.mjs",
+    "test:build": "bun test tests/build.test.mjs tests/seo.test.mjs tests/css.test.mjs",
     "build:release": "bun scripts/release.mjs",
     "release:verify": "bun scripts/verify-release.mjs",
     "format": "prettier --write .",
