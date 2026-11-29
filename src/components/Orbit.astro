@@ -317,7 +317,11 @@ const portrait = profile.portrait;
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
       .progress {
-        animation: grow linear both;
+        /* Longhands on purpose: the minifier folds a shorthand plus
+           animation-timeline into one `animation:` that browsers reject. */
+        animation-name: grow;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root);
       }
     }
@@ -700,7 +704,8 @@ const portrait = profile.portrait;
     @media (prefers-reduced-motion: no-preference) {
       .atom-wrap,
       .hero-text {
-        animation: linear both;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: --hero;
         animation-range: exit 0% exit 100%;
       }
@@ -742,7 +747,9 @@ const portrait = profile.portrait;
   @supports ((animation-timeline: view()) and (animation-range: cover)) {
     @media (prefers-reduced-motion: no-preference) {
       .about span {
-        animation: light linear both;
+        animation-name: light;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: --about;
         animation-range: cover calc(18% + var(--w) * 40%) cover
           calc(22% + var(--w) * 40%);
@@ -853,13 +860,18 @@ const portrait = profile.portrait;
     font-size: 13px;
     line-height: 1.25;
   }
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+  /* A tile is only ~96px tall, so its own "entry" range lasts about 50px of
+     scrolling: a blink. "cover" spans the tile plus the whole viewport, so
+     30% of it is roughly 250px, and each tile starts a little after the last. */
+  @supports ((animation-timeline: view()) and (animation-range: cover)) {
     @media (prefers-reduced-motion: no-preference) {
       [data-tile] {
-        animation: materialize linear both;
+        animation-name: materialize;
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
         animation-timeline: view();
-        animation-range: entry calc(var(--i) * 4%) entry
-          calc(60% + var(--i) * 4%);
+        animation-range: cover calc(var(--i) * 1.5%) cover
+          calc(30% + var(--i) * 1.5%);
       }
     }
   }
@@ -867,6 +879,7 @@ const portrait = profile.portrait;
     from {
       opacity: 0;
       scale: 0.6;
+      transform: translateY(28px);
       filter: blur(8px);
     }
   }
@@ -901,18 +914,24 @@ const portrait = profile.portrait;
   @supports ((animation-timeline: view()) and (animation-range: cover)) {
     @media (prefers-reduced-motion: no-preference) {
       .timeline::after {
-        animation: beam linear both;
+        animation-name: beam;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: --timeline;
         animation-range: cover 10% cover 70%;
       }
       /* Only the text slides in, so the dot stays on the line. */
       .epoch > :not(.node) {
-        animation: arrive linear both;
+        animation-name: arrive;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: entry 10% entry 80%;
       }
       .node {
-        animation: fade-in linear both;
+        animation-name: fade-in;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: entry 10% entry 80%;
       }

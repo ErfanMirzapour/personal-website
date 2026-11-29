@@ -6,9 +6,15 @@ The selected dark developer-notebook design is deployed at `https://erfanmirzapo
 
 Preview builds default to `noindex` and a disallowing `robots.txt`. Production builds use `PUBLIC_SITE_ENV=production`, exclude comparison designs and draft content, and allow indexing.
 
+## Pull request previews
+
+`.github/workflows/preview.yml` deploys every same-repository pull request to the Pages project as a preview branch named `pr-<number>` and comments the link on the PR. The comment updates on each push: the alias URL (`pr-<number>.erfanmirzapour.pages.dev`) always shows the latest commit, and the second link is that commit's own deployment. Previews build with `PUBLIC_SITE_ENV=preview`, so they are `noindex` and serve a disallowing `robots.txt`. Fork PRs get no preview because they cannot read the secrets.
+
+One-time setup: create a GitHub environment named `preview` and give it the same `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` secrets as `production`. Do not add required reviewers to it, or previews will wait for approval. Previews never touch the production branch, so a PR cannot publish the live site.
+
 ## Release policy
 
-Pull requests run checks but never publish the production site. Merges to `main` accumulate releasable work. Publish a stable GitHub Release when the change should become public:
+Pull requests run checks and a preview, but never publish the production site. Merges to `main` accumulate releasable work. Publish a stable GitHub Release when the change should become public:
 
 - Patch (`v1.0.1`): copy corrections, dependency/security updates, accessibility fixes, and small styling bugs.
 - Minor (`v1.1.0`): a new article, portfolio section, major content update, or backward-compatible feature.
